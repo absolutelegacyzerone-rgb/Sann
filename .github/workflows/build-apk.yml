@@ -1,0 +1,24 @@
+name: Build SANN APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      # Kunci tanda tangan debug disimpan di cache supaya update APK bisa menimpa versi lama.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: sann-debug-keystore
+      - name: Tes dan build
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SANN-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
